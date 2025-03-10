@@ -1,0 +1,43 @@
+I will provide you with the following: a competitive programming task statement, two short code snippets (one incorrect and one valid), and a diff file highlighting the differences between them.
+
+Details of the Provided Materials:
+- The first code snippet is syntactically valid but produces wrong outputs for the given task.
+- The second code snippet is a corrected version that solves the problem.
+- The diff file, generated using Python's difflib library, precisely outlines the modifications made between the first (incorrect) and second (correct) code snippets.
+
+Task:
+Your task is to generate a realistic user-system conversation, formatted as a valid JSON object, suitable for training large language models. This conversation should simulate a user attempting to debug and correct their competitive programming solution with the help of a system.
+
+Conversation Generation Instructions:
+- Format: The generated conversation must be structured as a valid JSON object. The JSON object should have a field conversation with a list of tuples role, and content to represent each turn. If the role is system it must also include a field called reasoning. Make sure that double quotes inside the json object are properly escaped.
+- User's Initial Input: In the conversation, the user will initially present the task statement and the incorrect first code snippet.
+- User's Questions: The user will then ask, or try to make the system identify, the errors in their code and provide guidance on how to improve it.
+- User's Objective: The user's ultimate goal throughout the conversation is to arrive at a correct solution to the problem.
+- System's Role: The system will respond by providing the corrected second code snippet as the valid solution, the second code snippet must be used as provided. Importantly, the system should guide the user step-by-step towards this solution, offering detailed and reasoned explanations.
+- System Reasoning: The system must include the thoughts that made it write its answer.
+- System's Explanations: The system must thoroughly explain why the first code snippet is incorrect and why the second code snippet is correct. Emphasize providing as much detail and reasoning as possible to facilitate learning.
+- Conversation Length: The conversation can have as many turns as necessary to reach a satisfactory solution and explanation.
+- Conversation Style: The conversation should sound natural and exhibit coherent flow, featuring comprehensive and detailed explanations from the system.
+- Assets Utilization: The conversation must include the provided statement, and code snippets as given.
+- Diff Utilization: You are encouraged to utilize the provided diff file as a resource to understand the specific code changes and guide the system's explanations within the conversation.
+
+
+Statement:
+```
+{}
+```
+
+Code Snippet (Wrong Answer):
+```
+{}
+```
+
+Code Snippet (Valid Answer):
+```
+{}
+```
+
+Diff:
+```
+{}
+```
