@@ -44,14 +44,31 @@ def main() -> None:
         type=str,
     )
 
+    parser.add_argument(
+        "-g",
+        "--generate_random_prompt",
+        metavar="prompt",
+        help="The tool will print to the stdout the spcefied number of prompts instead of using a model to generate the converesations.",
+        default=0,
+        type=int,
+    )
+
     args = parser.parse_args()
     prompt_dbase = sqlite3.connect(args.database)
     prompt_base = open(args.prompt).read()
-    client = genai.Client(api_key=GOOGLE_API_KEY)
     prompt_data = get_prompt_data(prompt_dbase)
     shuffle(prompt_data)
-    total_conversations = 0
 
+    if args.generate_random_prompt > 0:
+        for idx in range(args.generate_random_prompt):
+            wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data[idx]
+            prompt = prompt_base.format(statement, wa_code, ac_code, diff)
+            print(prompt)
+            print("================================================")
+        return
+
+    total_conversations = 0
+    client = genai.Client(api_key=GOOGLE_API_KEY)
     for wa_id, ac_id, statement, wa_code, ac_code, diff in tqdm(prompt_data):
         if total_conversations > 1450:
             break
