@@ -1,8 +1,10 @@
 import argparse
 import difflib
-import sqlite3
 import os
+import sqlite3
+import subprocess
 
+from tempfile import TemporaryDirectory
 from typing import Dict, List, Tuple
 from tqdm import tqdm
 
@@ -62,6 +64,11 @@ def get_tasks(con: sqlite3.Connection) -> Dict[str, str]:
     return task_statements
 
 
+def save_code_to_file(path: str, code: str) -> None:
+    with open(path, "w") as f:
+        f.write(code)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Tool to generate the database containing the information to generate the prompt to generate the conversational dataset"
@@ -85,10 +92,19 @@ def main() -> None:
         type=str,
     )
 
+    parser.add_argument(
+        "-p",
+        "--pydiff",
+        help="Use the python difflib library instead of the diff tool to compute the differences between the wrong and accepted submissions",
+        action="store_true",
+    )
+
     args = parser.parse_args()
     atcoder_dbase = sqlite3.connect(args.source)
     prompt_dbase = connect_to_database(args.dest)
     task_statements = get_tasks(atcoder_dbase)
+    tmp_dir_path = TemporaryDirectory()
+
     for (
         username,
         contest_number,
@@ -99,12 +115,24 @@ def main() -> None:
         ac_code,
         ac_id,
     ) in tqdm(get_submissions(atcoder_dbase)):
-        diff = "".join(
-            difflib.ndiff(
-                wa_code.splitlines(keepends=True),
-                ac_code.splitlines(keepends=True),
+        if args.pydiff:
+            diff = "".join(
+                difflib.ndiff(
+                    wa_code.splitlines(keepends=True),
+                    ac_code.splitlines(keepends=True),
+                )
             )
-        )
+        else:
+            wa_snippet_path = f"{tmp_dir_path.name}/wa_snippet"
+            save_code_to_file(wa_snippet_path, wa_code)
+            ac_snippet_path = f"{tmp_dir_path.name}/ac_snippet"
+            save_code_to_file(ac_snippet_path, ac_code)
+            diff = subprocess.run(
+                ["diff", "-y", wa_snippet_path, ac_snippet_path],
+                capture_output=True,
+                text=True,
+            ).stdout
+
         prompt_dbase.execute(
             "INSERT INTO conversations VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
@@ -122,6 +150,7 @@ def main() -> None:
             ),
         )
     prompt_dbase.commit()
+    tmp_dir_path.cleanup()
 
 
 if __name__ == "__main__":
