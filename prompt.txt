@@ -3,7 +3,7 @@ I will provide you with the following: a competitive programming task statement,
 Details of the Provided Materials:
 - The first code snippet is syntactically valid but produces wrong outputs for the given task.
 - The second code snippet is a corrected version that solves the problem.
-- The diff file, generated using Python's difflib library, precisely outlines the modifications made between the first (incorrect) and second (correct) code snippets.
+- The diff text, generated using diff command tool with the -y flag, precisely outlines the modifications made between the first (incorrect) and second (correct) code snippets.
 
 Task:
 Your task is to generate a realistic user-system conversation, formatted as a valid JSON object, suitable for training large language models. This conversation should simulate a user attempting to debug and correct their competitive programming solution with the help of a system.
