@@ -17,7 +17,6 @@ MODEL_THINKING = "gemini-2.0-flash-thinking-exp"
 MODEL_NORMAL = "gemini-2.0-flash"
 MODEL = MODEL_THINKING
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-LIMIT = 5
 
 
 def get_prompt_data(con: sqlite3.Connection):
@@ -65,6 +64,15 @@ def main() -> None:
     )
 
     parser.add_argument(
+        "-l",
+        "--parallel_requests",
+        metavar="parallel_requests",
+        help="Specify the number of parallel requests to make to Google (5 by default).",
+        default=5,
+        type=int,
+    )
+
+    parser.add_argument(
         "-s",
         "--show_to_stdout",
         help="The tool will print to the stdout the spcefied number of prompts instead of using a model to generate the converesations.",
@@ -109,7 +117,7 @@ def main() -> None:
     pbar = tqdm(total=len(prompts_queue))
     while prompts_queue:
         prompts, data = [], []
-        while len(prompts) < LIMIT and prompts_queue:
+        while len(prompts) < args.parallel_requests and prompts_queue:
             wa_id, ac_id, statement, wa_code, ac_code, diff = prompts_queue.popleft()
             prompts.append(prompt_base.format(statement, wa_code, ac_code, diff))
             data.append((wa_id, ac_id, statement, wa_code, ac_code, diff))
