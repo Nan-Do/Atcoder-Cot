@@ -50,6 +50,11 @@ def get_conversation(prompt):
         response = client.models.generate_content(model=MODEL, contents=prompt)
     except genai.errors.ServerError:
         return None
+    except genai.errors.ClientError as error:
+        log.error(f"Client Error detected waiting for 1m.\nError message: {error}")
+        time.sleep(60)
+        return None
+
     return response.text if (response and response.text) else None
 
 
@@ -146,11 +151,7 @@ def main() -> None:
         with concurrent.futures.ThreadPoolExecutor(
             max_workers=len(prompts)
         ) as executor:
-            try:
-                results = list(executor.map(get_conversation, prompts))
-            except genai.errors.ClientError as error:
-                log.error(f"Client Error detected aborting. Error message: {error}")
-                return
+            results = list(executor.map(get_conversation, prompts))
 
         for conversation, prompt_data in zip(results, data):
             wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data
@@ -183,7 +184,7 @@ def main() -> None:
         end = time.time()
         waiting_time = max(0, 60 - (end - start)) + 5
         log.info(
-            f"It took {end - start}s to get the responses. Waiting for {waiting_time}s"
+            f"It took {end - start:.2f}s to get the responses. Waiting for {waiting_time:.2f}s"
         )
     pbar.close()
 
