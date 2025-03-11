@@ -124,8 +124,14 @@ def main() -> None:
             print("================================================")
         return
 
+    MODEL = MODEL_THINKING
     if args.use_normal:
         MODEL = MODEL_NORMAL
+
+    if MODEL == MODEL_THINKING:
+        log.info("Using the thinking model")
+    else:
+        log.info("Using the normal model")
 
     pbar = tqdm(total=len(prompts_queue))
     while prompts_queue:
