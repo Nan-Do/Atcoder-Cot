@@ -3,20 +3,33 @@
 import argparse
 import concurrent.futures
 import json
-import sqlite3
+import logging
 import os
+import sqlite3
 import time
 
 from collections import deque
 from google import genai
 from json_repair import repair_json
-from tqdm import tqdm
 from random import shuffle
+from tqdm import tqdm
 
 MODEL_THINKING = "gemini-2.0-flash-thinking-exp"
 MODEL_NORMAL = "gemini-2.0-flash"
 MODEL = MODEL_THINKING
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+# create logger with 'Leetcode_scrapper'
+log = logging.getLogger("Conversation generator")
+log.setLevel(logging.DEBUG)
+
+# create formatter and add it to the handlers
+formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+
+info_handler = logging.StreamHandler()
+info_handler.setLevel(logging.INFO)
+info_handler.setFormatter(formatter)
+log.addHandler(info_handler)
 
 
 def get_prompt_data(con: sqlite3.Connection):
@@ -129,7 +142,8 @@ def main() -> None:
         ) as executor:
             try:
                 results = list(executor.map(get_conversation, prompts))
-            except genai.errors.ClientError:
+            except genai.errors.ClientError as error:
+                log.error(f"Client Error detected aborting. Error message: {error}")
                 return
 
         for conversation, prompt_data in zip(results, data):
@@ -151,12 +165,12 @@ def main() -> None:
                     pbar.update(1)
                 except json.decoder.JSONDecodeError:
                     prompts_queue.append(prompt_data)
-                    print(
+                    log.error(
                         f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
                     )
                 except TypeError:
                     prompts_queue.append(prompt_data)
-                    print(
+                    log.error(
                         f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
                     )
 
