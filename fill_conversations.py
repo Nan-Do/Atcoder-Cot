@@ -14,8 +14,10 @@ from tqdm import tqdm
 from random import shuffle
 
 MODEL_THINKING = "gemini-2.0-flash-thinking-exp"
+MODEL_NORMAL = "gemini-2.0-flash"
+MODEL = MODEL_THINKING
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-LIMIT = 10
+LIMIT = 5
 
 
 def get_prompt_data(con: sqlite3.Connection):
@@ -25,9 +27,15 @@ def get_prompt_data(con: sqlite3.Connection):
 
 
 def get_conversation(prompt):
-    client = genai.Client(api_key=GOOGLE_API_KEY)
+    if MODEL == MODEL_THINKING:
+        client = genai.Client(
+            api_key=GOOGLE_API_KEY, http_options={"api_version": "v1alpha"}
+        )
+    else:
+        client = genai.Client(api_key=GOOGLE_API_KEY)
+
     try:
-        response = client.models.generate_content(model=MODEL_THINKING, contents=prompt)
+        response = client.models.generate_content(model=MODEL, contents=prompt)
     except genai.errors.ServerError:
         return None
     return response.text if (response and response.text) else None
@@ -64,6 +72,13 @@ def main() -> None:
     )
 
     parser.add_argument(
+        "-o",
+        "--use_normal",
+        help="By default the model will use the thinking model using this flag will force of the normal model that has higher quotas.",
+        action="store_true",
+    )
+
+    parser.add_argument(
         "-n",
         "--num_conversations",
         metavar="conversations_to_generate",
@@ -88,6 +103,9 @@ def main() -> None:
             print("================================================")
         return
 
+    if args.use_normal:
+        MODEL = MODEL_NORMAL
+
     pbar = tqdm(total=len(prompts_queue))
     while prompts_queue:
         prompts, data = [], []
@@ -105,6 +123,7 @@ def main() -> None:
                 results = list(executor.map(get_conversation, prompts))
             except genai.errors.ClientError:
                 return
+
         for conversation, prompt_data in zip(results, data):
             wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data
             if not conversation:
