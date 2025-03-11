@@ -1,24 +1,36 @@
 #!/usr/bin/env python3
 
 import argparse
+import concurrent.futures
 import json
 import sqlite3
 import os
-import tempfile
+import time
 
+from collections import deque
 from google import genai
 from json_repair import repair_json
 from tqdm import tqdm
 from random import shuffle
 
-MODEL = "gemini-2.0-flash-thinking-exp"
+MODEL_THINKING = "gemini-2.0-flash-thinking-exp"
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+LIMIT = 10
 
 
 def get_prompt_data(con: sqlite3.Connection):
     return con.execute(
         "SELECT wa_submission_id, ac_submission_id, statement, wa_code, ac_code, diff FROM conversations WHERE conversation IS NULL"
     ).fetchall()
+
+
+def get_conversation(prompt):
+    client = genai.Client(api_key=GOOGLE_API_KEY)
+    try:
+        response = client.models.generate_content(model=MODEL_THINKING, contents=prompt)
+    except genai.errors.ServerError:
+        return None
+    return response.text if (response and response.text) else None
 
 
 def main() -> None:
@@ -45,10 +57,17 @@ def main() -> None:
     )
 
     parser.add_argument(
-        "-g",
-        "--generate_random_prompt",
-        metavar="prompt",
+        "-s",
+        "--show_to_stdout",
         help="The tool will print to the stdout the spcefied number of prompts instead of using a model to generate the converesations.",
+        action="store_true",
+    )
+
+    parser.add_argument(
+        "-n",
+        "--num_conversations",
+        metavar="conversations_to_generate",
+        help="The number of conversations to generate",
         default=0,
         type=int,
     )
@@ -56,48 +75,70 @@ def main() -> None:
     args = parser.parse_args()
     prompt_dbase = sqlite3.connect(args.database)
     prompt_base = open(args.prompt).read()
-    prompt_data = get_prompt_data(prompt_dbase)
-    shuffle(prompt_data)
+    prompts_queue = get_prompt_data(prompt_dbase)
+    shuffle(prompts_queue)
+    if args.num_conversations:
+        prompts_queue = prompts_queue[: args.num_conversations]
+    prompts_queue = deque(prompts_queue)
 
-    if args.generate_random_prompt > 0:
-        for idx in range(args.generate_random_prompt):
-            wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data[idx]
+    if args.show_to_stdout:
+        for wa_id, ac_id, statement, wa_code, ac_code, diff in prompts_queue:
             prompt = prompt_base.format(statement, wa_code, ac_code, diff)
             print(prompt)
             print("================================================")
         return
 
-    total_conversations = 0
-    client = genai.Client(api_key=GOOGLE_API_KEY)
-    for wa_id, ac_id, statement, wa_code, ac_code, diff in tqdm(prompt_data):
-        if total_conversations > 1450:
-            break
+    pbar = tqdm(total=len(prompts_queue))
+    while prompts_queue:
+        prompts, data = [], []
+        while len(prompts) < LIMIT and prompts_queue:
+            wa_id, ac_id, statement, wa_code, ac_code, diff = prompts_queue.popleft()
+            prompts.append(prompt_base.format(statement, wa_code, ac_code, diff))
+            data.append((wa_id, ac_id, statement, wa_code, ac_code, diff))
 
-        prompt = prompt_base.format(statement, wa_code, ac_code, diff)
-        response = client.models.generate_content(model=MODEL, contents=prompt)
-        if not response or not response.text:
-            print(f"{wa_id} {ac_id} produced an invalid response text {response}")
-            continue
-        try:
-            json_conversation_object = json.loads(
-                repair_json("\n".join(response.text.split("\n")[1:-1]))
-            )
-            json_conversation_object["model"] = MODEL
-            prompt_dbase.execute(
-                "UPDATE conversations SET conversation = ? WHERE wa_submission_id = ? AND ac_submission_id = ?",
-                (json.dumps(json_conversation_object), wa_id, ac_id),
-            )
-            prompt_dbase.commit()
-        except json.decoder.JSONDecodeError:
-            print(
-                f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
-            )
-        except TypeError:
-            print(
-                f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
-            )
-            print(f"Response:\n{response.text}")
-        total_conversations += 1
+        finished = 0
+        start = time.time()
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=len(prompts)
+        ) as executor:
+            try:
+                results = list(executor.map(get_conversation, prompts))
+            except genai.errors.ClientError:
+                return
+        for conversation, prompt_data in zip(results, data):
+            wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data
+            if not conversation:
+                prompts_queue.append(prompt_data)
+            else:
+                try:
+                    json_conversation_object = json.loads(
+                        repair_json("\n".join(conversation.split("\n")[1:-1]))
+                    )
+                    json_conversation_object["model"] = MODEL_THINKING
+                    prompt_dbase.execute(
+                        "UPDATE conversations SET conversation = ? WHERE wa_submission_id = ? AND ac_submission_id = ?",
+                        (json.dumps(json_conversation_object), wa_id, ac_id),
+                    )
+                    prompt_dbase.commit()
+                    finished += 1
+                    pbar.update(1)
+                except json.decoder.JSONDecodeError:
+                    prompts_queue.append(prompt_data)
+                    print(
+                        f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
+                    )
+                except TypeError:
+                    prompts_queue.append(prompt_data)
+                    print(
+                        f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
+                    )
+
+        end = time.time()
+        waiting_time = max(0, 60 - (end - start)) + 5
+        print(
+            f"It took {end - start}s to get the responses. Waiting for {waiting_time}s"
+        )
+    pbar.close()
 
 
 if __name__ == "__main__":
