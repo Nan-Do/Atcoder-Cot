@@ -77,6 +77,7 @@ def main() -> None:
         response = client.models.generate_content(model=MODEL, contents=prompt)
         if not response or not response.text:
             print(f"{wa_id} {ac_id} produced an invalid response text {response}")
+            continue
         try:
             json_conversation_object = json.loads(
                 repair_json("\n".join(response.text.split("\n")[1:-1]))
