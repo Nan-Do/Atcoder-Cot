@@ -38,8 +38,8 @@ def get_prompt_data(con: sqlite3.Connection):
     ).fetchall()
 
 
-def get_conversation(prompt):
-    if MODEL == MODEL_THINKING:
+def get_conversation(prompt, model):
+    if model == MODEL_THINKING:
         client = genai.Client(
             api_key=GOOGLE_API_KEY, http_options={"api_version": "v1alpha"}
         )
@@ -47,7 +47,7 @@ def get_conversation(prompt):
         client = genai.Client(api_key=GOOGLE_API_KEY)
 
     try:
-        response = client.models.generate_content(model=MODEL, contents=prompt)
+        response = client.models.generate_content(model=model, contents=prompt)
     except genai.errors.ServerError:
         return None
     except genai.errors.ClientError as error:
@@ -129,11 +129,11 @@ def main() -> None:
             print("================================================")
         return
 
-    MODEL = MODEL_THINKING
+    model = MODEL_THINKING
     if args.use_normal:
-        MODEL = MODEL_NORMAL
+        model = MODEL_NORMAL
 
-    if MODEL == MODEL_THINKING:
+    if model == MODEL_THINKING:
         log.info("Using the thinking model")
     else:
         log.info("Using the normal model")
@@ -151,7 +151,9 @@ def main() -> None:
         with concurrent.futures.ThreadPoolExecutor(
             max_workers=len(prompts)
         ) as executor:
-            results = list(executor.map(get_conversation, prompts))
+            results = list(
+                executor.map(get_conversation, prompts, [model] * len(prompts))
+            )
 
         for conversation, prompt_data in zip(results, data):
             wa_id, ac_id, statement, wa_code, ac_code, diff = prompt_data
@@ -162,7 +164,7 @@ def main() -> None:
                     json_conversation_object = json.loads(
                         repair_json("\n".join(conversation.split("\n")[1:-1]))
                     )
-                    json_conversation_object["model"] = MODEL_THINKING
+                    json_conversation_object["model"] = model
                     prompt_dbase.execute(
                         "UPDATE conversations SET conversation = ? WHERE wa_submission_id = ? AND ac_submission_id = ?",
                         (json.dumps(json_conversation_object), wa_id, ac_id),
