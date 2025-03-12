@@ -13,6 +13,7 @@ from google import genai
 from json_repair import repair_json
 from random import shuffle
 from tqdm import tqdm
+from typing import List, Tuple, Union
 
 MODEL_THINKING = "gemini-2.0-flash-thinking-exp"
 MODEL_NORMAL = "gemini-2.0-flash"
@@ -32,13 +33,15 @@ info_handler.setFormatter(formatter)
 log.addHandler(info_handler)
 
 
-def get_prompt_data(con: sqlite3.Connection):
+def get_prompt_data(
+    con: sqlite3.Connection,
+) -> List[Tuple[int, int, str, str, str, str]]:
     return con.execute(
         "SELECT wa_submission_id, ac_submission_id, statement, wa_code, ac_code, diff FROM conversations WHERE conversation IS NULL"
     ).fetchall()
 
 
-def get_conversation(prompt, model):
+def get_conversation(prompt: str, model: str) -> Union[None, str]:
     if model == MODEL_THINKING:
         client = genai.Client(
             api_key=GOOGLE_API_KEY, http_options={"api_version": "v1alpha"}
