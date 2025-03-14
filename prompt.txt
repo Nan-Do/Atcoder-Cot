@@ -19,7 +19,7 @@ Conversation Generation Instructions:
 - Conversation Length: The conversation can have as many turns as necessary to reach a satisfactory solution and explanation.
 - Conversation Style: The conversation should sound natural and exhibit coherent flow, featuring comprehensive and detailed explanations from the system.
 - Assets Utilization: The conversation must include the provided statement, and code snippets as given.
-- Diff Utilization: You are encouraged to utilize the provided diff file as a resource to understand the specific code changes and guide the system's explanations within the conversation.
+- Diff Utilization: You are encouraged to utilize the provided diff file as a resource to understand the specific code changes and guide the system's explanations within the conversation. Don't mention that you have access to the diff or that it has been provided to you in the generated conversation.
 
 
 Statement:
