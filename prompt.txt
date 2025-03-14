@@ -18,9 +18,8 @@ Conversation Generation Instructions:
 - System's Explanations: The system must thoroughly explain why the first code snippet is incorrect and why the second code snippet is correct. Emphasize providing as much detail and reasoning as possible to facilitate learning.
 - Conversation Length: The conversation can have as many turns as necessary to reach a satisfactory solution and explanation.
 - Conversation Style: The conversation should sound natural and exhibit coherent flow, featuring comprehensive and detailed explanations from the system.
-- Assets Utilization: The conversation must include the provided statement, and code snippets as given.
-- Diff Utilization: You are encouraged to utilize the provided diff file as a resource to understand the specific code changes and guide the system's explanations within the conversation. Don't mention that you have access to the diff or that it has been provided to you in the generated conversation.
-
+- Assets Utilization: The conversation must include the provided statement, and code snippets as given. Don't mention that you have access to a diff output file or that it has been provided to you as an asset in the generated conversation.
+- Diff Utilization: You are encouraged to utilize the provided diff section as a resource to understand the specific code changes and guide the system's explanations within the conversation.
 
 Statement:
 ```
