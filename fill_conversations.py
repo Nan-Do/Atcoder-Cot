@@ -187,10 +187,11 @@ def main() -> None:
                     )
 
         end = time.time()
-        waiting_time = max(0, 60 - (end - start)) + 5
+        waiting_time = max(0, 60 - (end - start) + 5)
         log.info(
             f"It took {end - start:.2f}s to get the responses. Waiting for {waiting_time:.2f}s"
         )
+        time.sleep(waiting_time)
     pbar.close()
 
 
