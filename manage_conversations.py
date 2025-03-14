@@ -8,9 +8,9 @@ from tqdm import tqdm
 from typing import List, Tuple
 
 
-def get_conversations(con: sqlite3.Connection) -> List[Tuple[int, int, str]]:
+def get_conversations(con: sqlite3.Connection) -> List[Tuple[int, str, int, str, str]]:
     return con.execute(
-        "SELECT wa_submission_id, ac_submission_id, conversation FROM conversations WHERE conversation IS NOT NULL"
+        "SELECT wa_submission_id, wa_code, ac_submission_id, ac_code, conversation FROM conversations WHERE conversation IS NOT NULL"
     ).fetchall()
 
 
@@ -32,7 +32,7 @@ def generate_conversation(json_object) -> str:
 
 def check_database(con: sqlite3.Connection):
     total_removed = 0
-    for wa_id, ac_id, conversation in tqdm(get_conversations(con)):
+    for wa_id, _, ac_id, _, conversation in tqdm(get_conversations(con)):
         try:
             generate_conversation(json.loads(conversation))
         except (TypeError, KeyError):
@@ -88,15 +88,18 @@ def main():
         check_database(prompt_dbase)
         return
 
-    conversations = list(map(itemgetter(2), get_conversations(prompt_dbase)))
+    conversations = list(map(itemgetter(1, 3, 4), get_conversations(prompt_dbase)))
     if args.randomize:
         shuffle(conversations)
     if args.number:
         conversations = conversations[: args.number]
 
-    for conversation in conversations:
+    for wa_code, ac_code, conversation in conversations:
         conversation = json.loads(conversation)
         print(f"MODEL: {conversation['model']}")
+        print(f"WA CODE:\n{wa_code}")
+        print(f"AC CODE:\n{ac_code}")
+        print("=================================")
         print(generate_conversation(conversation))
 
 
