@@ -41,14 +41,7 @@ def get_prompt_data(
     ).fetchall()
 
 
-def get_conversation(prompt: str, model: str) -> Union[None, str]:
-    if model == MODEL_THINKING:
-        client = genai.Client(
-            api_key=GOOGLE_API_KEY, http_options={"api_version": "v1alpha"}
-        )
-    else:
-        client = genai.Client(api_key=GOOGLE_API_KEY)
-
+def get_conversation(client: genai.Client, prompt: str, model: str) -> Union[None, str]:
     try:
         response = client.models.generate_content(model=model, contents=prompt)
     except genai.errors.ServerError:
@@ -141,6 +134,17 @@ def main() -> None:
     else:
         log.info("Using the normal model")
 
+    clients = []
+    for _ in range(args.parallel_requests):
+        if model == MODEL_THINKING:
+            client = genai.Client(
+                api_key=GOOGLE_API_KEY, http_options={"api_version": "v1alpha"}
+            )
+        else:
+            client = genai.Client(api_key=GOOGLE_API_KEY)
+
+        clients.append(client)
+
     pbar = tqdm(total=len(prompts_queue))
     while prompts_queue:
         prompts, data = [], []
@@ -155,7 +159,7 @@ def main() -> None:
             max_workers=len(prompts)
         ) as executor:
             results = list(
-                executor.map(get_conversation, prompts, [model] * len(prompts))
+                executor.map(get_conversation, clients, prompts, [model] * len(prompts))
             )
 
         for conversation, prompt_data in zip(results, data):
