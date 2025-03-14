@@ -95,7 +95,9 @@ def main():
         conversations = conversations[: args.number]
 
     for conversation in conversations:
-        print(generate_conversation(json.loads(conversation)))
+        conversation = json.loads(conversation)
+        print(f"MODEL: {conversation['model']}")
+        print(generate_conversation(conversation))
 
 
 if __name__ == "__main__":
