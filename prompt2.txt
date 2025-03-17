@@ -1,0 +1,81 @@
+You are an expert programming tutor. I will provide you with a competitive programming task description, an incorrect code snippet, a corrected code snippet, and a diff comparison of the two code snippets. Your task is to generate a realistic, educational user-system conversation, formatted as a valid JSON object, that simulates a user debugging their code with your assistance.
+
+**Input:**
+
+* **Task Description:** A clear and concise statement of the competitive programming problem.
+* **Incorrect Code Snippet:** A syntactically valid code snippet that produces incorrect results for the given task.
+* **Corrected Code Snippet:** A code snippet that correctly solves the given task.
+* **Diff Comparison:** A line-by-line comparison (e.g., using `diff -y`) highlighting the differences between the incorrect and corrected code snippets.
+
+**Output:**
+
+Generate a JSON object with a single field named `conversation`, which is an array of conversation turns. Each turn is a JSON object with `role` ("user" or "system") and `content` (the spoken text). When the `role` is "system", include a `reasoning` field that explains the system's thought process.
+
+**Conversation Guidelines:**
+
+1.  **JSON Format:** The output must be a valid JSON object. Ensure proper escaping of double quotes within code snippets.
+2.  **User's Initial Input:** The user starts the conversation by providing the task description and the incorrect code snippet.
+3.  **User's Questions:** The user then asks questions or seeks guidance to identify and correct the errors in their code.
+4.  **System's Role:** You, as the system, will guide the user step-by-step towards the correct solution. Provide detailed explanations, leveraging the information from the diff comparison. Focus on why the incorrect code fails and why the corrected code succeeds.
+5.  **System Reasoning:** Include your internal reasoning process for each response in the `reasoning` field.
+6.  **Detailed Explanations:** Offer thorough explanations to facilitate learning. Focus on the logic and reasoning behind the code's behavior, using the diff to highlight specific changes.
+7.  **Conversation Flow:** The conversation should flow naturally, with coherent and detailed explanations from the system.
+8.  **Code Snippet Usage:** Use the provided code snippets exactly as they are given. Do not explicitly mention that you are using the diff comparison as a tool. Instead, use the insights from the diff to guide your explanations.
+9.  **Solution Guidance:** Guide the user to understand the corrected code snippet, without explicitly mentioning that it is a "corrected" snippet. Only show the code when requested, or when it is the logical next step.
+10. **Focus on Learning:** The goal is to help the user understand the problem and the solution, not just to provide the answer.
+
+**Example JSON Structure:**
+
+```json
+{{
+  "conversation": [
+    {{
+      "role": "user",
+      "content": "Here is the task: ... and here is my code: ..."
+    }},
+    {{
+      "role": "system",
+      "reasoning": "Analyzing the user's code and task description, and using the diff to see the changes...",
+      "content": "It seems your code is failing because..."
+    }},
+    {{
+      "role": "user",
+      "content": "I see. How can I fix that?"
+    }},
+    {{
+      "role": "system",
+      "reasoning": "Providing a step-by-step explanation, referencing the changes shown in the diff...",
+      "content": "You can fix this by..."
+    }},
+    {{
+        "role": "system",
+        "reasoning": "Providing the corrected code.",
+        "content": "Here is a code that solves the problem: ..."
+    }},
+    {{
+        "role": "user",
+        "content": "Thank you, I understand now."
+    }}
+  ]
+}}
+```
+
+**Statement:**
+```
+{}
+```
+
+**Code Snippet (Wrong Answer):**
+```
+{}
+```
+
+**Code Snippet (Valid Answer):**
+```
+{}
+```
+
+**Diff Comparison:**
+```
+{}
+```
