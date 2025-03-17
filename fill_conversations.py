@@ -159,7 +159,13 @@ def main() -> None:
             max_workers=len(prompts)
         ) as executor:
             results = list(
-                executor.map(get_conversation, clients, prompts, [model] * len(prompts))
+                executor.map(
+                    get_conversation,
+                    clients,
+                    prompts,
+                    [model] * len(prompts),
+                    timeout=300,
+                )
             )
 
         for conversation, prompt_data in zip(results, data):
@@ -180,12 +186,12 @@ def main() -> None:
                     finished += 1
                     pbar.update(1)
                 except json.decoder.JSONDecodeError:
-                    prompts_queue.append(prompt_data)
+                    # prompts_queue.append(prompt_data)
                     log.error(
                         f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
                     )
                 except TypeError:
-                    prompts_queue.append(prompt_data)
+                    # prompts_queue.append(prompt_data)
                     log.error(
                         f"Error trying to decode the following conversation from: {wa_id}-{ac_id}"
                     )
