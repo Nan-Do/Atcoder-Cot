@@ -1,4 +1,4 @@
-I will provide you with the following: a competitive programming task statement, two short code snippets (one incorrect and one valid), and a diff file highlighting the differences between them.
+I will provide you with the following: a competitive programming task statement, two short code snippets (one incorrect and one valid), and a diff comparison of both code snippets highlighting the differences between them.
 
 Details of the Provided Materials:
 - The first code snippet is syntactically valid but produces wrong outputs for the given task.
@@ -9,7 +9,7 @@ Task:
 Your task is to generate a realistic user-system conversation, formatted as a valid JSON object, suitable for training large language models. This conversation should simulate a user attempting to debug and correct their competitive programming solution with the help of a system.
 
 Conversation Generation Instructions:
-- Format: The generated conversation must be structured as a valid JSON object. The JSON object should have a field conversation with a list of tuples role, and content to represent each turn. If the role is system it must also include a field called reasoning. Make sure the JSON object is well-formed and specially that the double quotes inside the code snippets are properly escaped.
+- Format: The generated conversation must be structured as a valid JSON object. The JSON object should have a field conversation with a list of tuples role, and content to represent each turn of the conversation. If the role is system it must also include a field called reasoning. Make sure the JSON object is well-formed and specially that the double quotes inside the code snippets are properly escaped.
 - User's Initial Input: In the conversation, the user will initially present the task statement and the incorrect first code snippet.
 - User's Questions: The user will then ask, or try to make the system identify, the errors in their code and provide guidance on how to improve it.
 - User's Objective: The user's ultimate goal throughout the conversation is to arrive at a correct solution to the problem.
@@ -18,8 +18,8 @@ Conversation Generation Instructions:
 - System's Explanations: The system must thoroughly explain why the first code snippet is incorrect and why the second code snippet is correct. Emphasize providing as much detail and reasoning as possible to facilitate learning.
 - Conversation Length: The conversation can have as many turns as necessary to reach a satisfactory solution and explanation.
 - Conversation Style: The conversation should sound natural and exhibit coherent flow, featuring comprehensive and detailed explanations from the system.
-- Assets Utilization: The conversation must include the provided statement, and code snippets as given. Don't mention that you have access to a diff output file or that it has been provided to you as an asset in the generated conversation.
-- Diff Utilization: You are encouraged to utilize the provided diff section as a resource to understand the specific code changes and guide the system's explanations within the conversation.
+- Assets Utilization: The conversation must include the provided statement, and code snippets as given. Don't mention that you have access to a diff comparison of the code snippets nor that it has been provided to you as an asset in the generated conversation.
+- Diff Utilization: You are encouraged to utilize the provided diff comparison as a resource to understand the specific code changes and guide the system's explanations within the conversation.
 
 Statement:
 ```
@@ -36,7 +36,7 @@ Code Snippet (Valid Answer):
 {}
 ```
 
-Diff:
+Diff Comparison:
 ```
 {}
 ```
