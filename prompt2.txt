@@ -31,31 +31,25 @@ Generate a JSON object with a single field named `conversation`, which is an arr
   "conversation": [
     {{
       "role": "user",
-      "content": "Here is the task: ... and here is my code: ..."
+      "content": "Users' message"
     }},
     {{
       "role": "system",
-      "reasoning": "Analyzing the user's code and task description, and using the diff to see the changes...",
-      "content": "It seems your code is failing because..."
+      "reasoning": "System's reasoning for its message"
+      "content": "System's message"
     }},
+
+    ... Conversation Turns
+
     {{
       "role": "user",
-      "content": "I see. How can I fix that?"
+      "content": "Users' message"
     }},
     {{
       "role": "system",
-      "reasoning": "Providing a step-by-step explanation, referencing the changes shown in the diff...",
-      "content": "You can fix this by..."
+      "reasoning": "System's reasoning for its message"
+      "content": "System's message"
     }},
-    {{
-        "role": "system",
-        "reasoning": "Providing the corrected code.",
-        "content": "Here is a code that solves the problem: ..."
-    }},
-    {{
-        "role": "user",
-        "content": "Thank you, I understand now."
-    }}
   ]
 }}
 ```
