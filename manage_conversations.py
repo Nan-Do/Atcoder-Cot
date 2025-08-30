@@ -4,7 +4,6 @@ import sqlite3
 
 from operator import itemgetter
 from random import shuffle
-from tqdm import tqdm
 from typing import List, Tuple
 
 
@@ -30,22 +29,6 @@ def generate_conversation(json_object) -> str:
     return "\n\n".join(strings)
 
 
-def check_database(con: sqlite3.Connection):
-    total_removed = 0
-    for wa_id, _, ac_id, _, conversation in tqdm(get_conversations(con)):
-        try:
-            generate_conversation(json.loads(conversation))
-        except (TypeError, KeyError):
-            total_removed += 1
-            con.execute(
-                "UPDATE conversations SET conversation = NULL WHERE wa_submission_id = ? AND ac_submission_id = ?",
-                (wa_id, ac_id),
-            )
-    if total_removed:
-        con.commit()
-    print(f"Removed {total_removed} bad formed conversations.")
-
-
 def main():
     parser = argparse.ArgumentParser(description="Tool to manage the converations")
 
@@ -56,13 +39,6 @@ def main():
         help="File containing the conversations in jsonl format",
         required=True,
         type=str,
-    )
-
-    parser.add_argument(
-        "-c",
-        "--check",
-        help="Check that all conversations in the database are correct (if a bad conversation is detected remove it)",
-        action="store_true",
     )
 
     parser.add_argument(
@@ -83,10 +59,6 @@ def main():
 
     args = parser.parse_args()
     prompt_dbase = sqlite3.connect(args.database)
-
-    if args.check:
-        check_database(prompt_dbase)
-        return
 
     conversations = list(map(itemgetter(1, 3, 4), get_conversations(prompt_dbase)))
     if args.randomize:
