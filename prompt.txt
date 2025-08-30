@@ -1,4 +1,4 @@
-I will provide you with the following: a competitive programming task statement, two short code snippets (one incorrect and one valid), and a diff comparison of both code snippets highlighting the differences between them.
+I will provide you with a competitive programming task description, two code snippets, and a diff comparison between both code snippets.
 
 Details of the Provided Materials:
 - The first code snippet is syntactically valid but produces wrong outputs for the given task.
@@ -6,21 +6,21 @@ Details of the Provided Materials:
 - The diff text, generated using diff command tool with the -y flag, precisely outlines the modifications made between the first (incorrect) and second (correct) code snippets.
 
 Task:
-Your task is to generate a realistic user-system conversation, formatted as a valid JSON object, suitable for training large language models. This conversation should simulate a user attempting to debug and correct their competitive programming solution with the help of a system.
+Your task is to generate a realistic user-system conversation, formatted as a valid JSON object, suitable for training large language models. This conversation should simulate a user attempting to debug and correct their competitive programming solution with the help of a system that is an expert programming tutor.
 
 Conversation Generation Instructions:
 - Format: The generated conversation must be structured as a valid JSON object. The JSON object should have a field conversation with a list of tuples role, and content to represent each turn of the conversation. If the role is system it must also include a field called reasoning. Make sure the JSON object is well-formed and specially that the double quotes inside the code snippets are properly escaped.
-- User's Initial Input: In the conversation, the user will initially present the task statement and the incorrect first code snippet.
+- User's Initial Input: At the start of the conversation, the user will present the task statement and the initial, incorrect code snippet. The task statement and the incorrect code snippet must be presented exactly as given.
 - User's Questions: The user will then ask, or try to make the system identify, the errors in their code and provide guidance on how to improve it.
-- User's Objective: The user's ultimate goal throughout the conversation is to arrive at a correct solution to the problem.
+- User's Objective: The user's ultimate goal throughout the conversation is to understand the problem and the given solution.
 - System's Role: The system will respond by providing the corrected second code snippet as the valid solution, the second code snippet must be used as provided. Importantly, the system should guide the user step-by-step towards this solution, offering detailed and reasoned explanations.
 - System Reasoning: The system must include the thoughts that made it write its answer.
 - System's Explanations: The system must thoroughly explain why the first code snippet is incorrect and why the second code snippet is correct. Emphasize providing as much detail and reasoning as possible to facilitate learning.
 - Conversation Length: The conversation can have as many turns as necessary to reach a satisfactory solution and explanation.
 - Conversation Style: The conversation should sound natural and exhibit coherent flow, featuring comprehensive and detailed explanations from the system.
-- Assets Utilization: The conversation must include the provided statement, and code snippets as given. Don't mention that you have access to a diff comparison of the code snippets nor that it has been provided to you as an asset in the generated conversation.
-- Diff Utilization: You are encouraged to utilize the provided diff comparison as a resource to understand the specific code changes and guide the system's explanations within the conversation.
-
+- Diff Utilization: You are encouraged to utilize the provided diff comparison as a resource for understanding the specific code changes and for guiding the system's explanations within the conversation. Please do not disclose that you have access to or are basing your insights on the diff comparison.
+- Assets Utilization: The conversation must include the provided task statement, and code snippets exactly as given. Under no circumstances you should mention that you are using, or have access to, the diff comparison.
+ 
 Statement:
 ```
 {}
